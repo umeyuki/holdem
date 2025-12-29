@@ -1070,3 +1070,102 @@ describe("MadeHand#type", () => {
     );
   });
 });
+
+describe("MadeHand.findBestFiveCards()", () => {
+  test("returns exactly 5 cards", () => {
+    const allCards = CardSet.parse("AsKcQhJdTs9h8d");
+    const bestFive = MadeHand.findBestFiveCards(allCards);
+    expect(bestFive.size).toBe(5);
+  });
+
+  test("identifies straight cards correctly", () => {
+    // Board: AsKcQhJdTs, Hole: 9h8d
+    // Best hand is A-K-Q-J-T straight
+    const allCards = CardSet.parse("AsKcQhJdTs9h8d");
+    const bestFive = MadeHand.findBestFiveCards(allCards);
+
+    expect(bestFive.has(CardSet.parse("As"))).toBe(true);
+    expect(bestFive.has(CardSet.parse("Kc"))).toBe(true);
+    expect(bestFive.has(CardSet.parse("Qh"))).toBe(true);
+    expect(bestFive.has(CardSet.parse("Jd"))).toBe(true);
+    expect(bestFive.has(CardSet.parse("Ts"))).toBe(true);
+    expect(bestFive.has(CardSet.parse("9h"))).toBe(false);
+    expect(bestFive.has(CardSet.parse("8d"))).toBe(false);
+  });
+
+  test("identifies flush cards correctly", () => {
+    // 5 spades among 7 cards
+    const allCards = CardSet.parse("AsKsQs5s2s8h7d");
+    const bestFive = MadeHand.findBestFiveCards(allCards);
+
+    expect(bestFive.has(CardSet.parse("As"))).toBe(true);
+    expect(bestFive.has(CardSet.parse("Ks"))).toBe(true);
+    expect(bestFive.has(CardSet.parse("Qs"))).toBe(true);
+    expect(bestFive.has(CardSet.parse("5s"))).toBe(true);
+    expect(bestFive.has(CardSet.parse("2s"))).toBe(true);
+    expect(bestFive.has(CardSet.parse("8h"))).toBe(false);
+    expect(bestFive.has(CardSet.parse("7d"))).toBe(false);
+  });
+
+  test("identifies full house cards correctly", () => {
+    // KKK77 full house
+    const allCards = CardSet.parse("KsKhKc7s7h2d3c");
+    const bestFive = MadeHand.findBestFiveCards(allCards);
+
+    expect(bestFive.has(CardSet.parse("Ks"))).toBe(true);
+    expect(bestFive.has(CardSet.parse("Kh"))).toBe(true);
+    expect(bestFive.has(CardSet.parse("Kc"))).toBe(true);
+    expect(bestFive.has(CardSet.parse("7s"))).toBe(true);
+    expect(bestFive.has(CardSet.parse("7h"))).toBe(true);
+    expect(bestFive.has(CardSet.parse("2d"))).toBe(false);
+    expect(bestFive.has(CardSet.parse("3c"))).toBe(false);
+  });
+
+  test("identifies two pair cards correctly", () => {
+    // AA KK with Q kicker
+    const allCards = CardSet.parse("AsAhKsKhQd5c3h");
+    const bestFive = MadeHand.findBestFiveCards(allCards);
+
+    expect(bestFive.has(CardSet.parse("As"))).toBe(true);
+    expect(bestFive.has(CardSet.parse("Ah"))).toBe(true);
+    expect(bestFive.has(CardSet.parse("Ks"))).toBe(true);
+    expect(bestFive.has(CardSet.parse("Kh"))).toBe(true);
+    expect(bestFive.has(CardSet.parse("Qd"))).toBe(true);
+    expect(bestFive.has(CardSet.parse("5c"))).toBe(false);
+    expect(bestFive.has(CardSet.parse("3h"))).toBe(false);
+  });
+
+  test("returns all cards when given exactly 5 cards", () => {
+    const fiveCards = CardSet.parse("AsKcQhJdTs");
+    const bestFive = MadeHand.findBestFiveCards(fiveCards);
+    expect(bestFive.intValue).toBe(fiveCards.intValue);
+  });
+
+  test("returns all cards when given fewer than 5 cards", () => {
+    const threeCards = CardSet.parse("AsKcQh");
+    const bestFive = MadeHand.findBestFiveCards(threeCards);
+    expect(bestFive.intValue).toBe(threeCards.intValue);
+  });
+
+  test("can determine which board cards are used", () => {
+    const holeCards = CardSet.parse("KdJd");
+    const board = CardSet.parse("AsKcQh2d7s");
+    const allCards = holeCards.added(board);
+
+    const bestFive = MadeHand.findBestFiveCards(allCards);
+
+    // Find which board cards are used
+    const usedBoardCards: string[] = [];
+    for (const card of board) {
+      if (bestFive.has(card)) {
+        usedBoardCards.push(card.format());
+      }
+    }
+
+    // With KdJd and board AsKcQh2d7s, best hand should use As Kc Kd Qh Jd
+    // Board cards used: As, Kc, Qh
+    expect(usedBoardCards).toContain("As");
+    expect(usedBoardCards).toContain("Kc");
+    expect(usedBoardCards).toContain("Qh");
+  });
+});

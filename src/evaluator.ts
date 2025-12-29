@@ -34,10 +34,16 @@ export abstract class Evaluator implements Iterable<Matchup> {
   constructor({
     board,
     players,
+    deadCards = CardSet.empty(),
     probabilityResolution = 12,
   }: {
     board: Evaluator["board"];
     players: Evaluator["players"];
+    /**
+     * Cards that are known to be dead (e.g., folded players' hands).
+     * These cards will be excluded from the deck when calculating equity.
+     */
+    deadCards?: CardSet;
     /**
      * The resolution of probability. Default is `12`.
      */
@@ -45,6 +51,7 @@ export abstract class Evaluator implements Iterable<Matchup> {
   }) {
     this.board = board;
     this.players = players;
+    this.deadCards = deadCards;
     this.resolvedPlayers = this.players.map((handRange) => {
       const cardSetList = [];
 
@@ -71,6 +78,11 @@ export abstract class Evaluator implements Iterable<Matchup> {
    * The HandRange(s) that the players have.
    */
   readonly players: HandRange[];
+
+  /**
+   * Cards that are known to be dead (e.g., folded players' hands).
+   */
+  readonly deadCards: CardSet;
 
   protected readonly resolvedPlayers: CardSet[][];
 
@@ -196,7 +208,7 @@ export class MontecarloEvaluator extends Evaluator {
 
   *[Symbol.iterator](): Iterator<Matchup> {
     while (true) {
-      let deck = CardSet.full().removed(this.board);
+      let deck = CardSet.full().removed(this.board).removed(this.deadCards);
       let board = this.board;
       const holeCardPairs = this.resolvedPlayers.map(
         (hr) => hr[~~(Math.random() * hr.length)]!
@@ -258,7 +270,7 @@ export class ExhaustiveEvaluator extends Evaluator {
     }[] = [];
 
     stack.push({
-      deck: CardSet.full().removed(this.board),
+      deck: CardSet.full().removed(this.board).removed(this.deadCards),
       holeCardPairs: [],
       board: this.board,
     });
