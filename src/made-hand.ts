@@ -92,7 +92,7 @@ export class MadeHand {
     switch (handType) {
       case "straight-flush": {
         // Find 5 consecutive cards of the same suit
-        for (const [suit, suitCards] of bySuit) {
+        for (const [_suit, suitCards] of bySuit) {
           if (suitCards.length >= 5) {
             const straight = findStraightCards(suitCards, rankOrder);
             if (straight) return CardSet.from(straight);
@@ -136,7 +136,7 @@ export class MadeHand {
 
       case "flush": {
         // Find 5 highest cards of flush suit
-        for (const [suit, suitCards] of bySuit) {
+        for (const [_suit, suitCards] of bySuit) {
           if (suitCards.length >= 5) {
             return CardSet.from(pickHighest(suitCards, 5));
           }
@@ -244,9 +244,10 @@ function findFlushSuit(cards: CardSet): Suit | null {
   let suit: Suit | null = null;
 
   for (const card of cards) {
-    suitCount[suitsInOrder.indexOf(card.suit)] += 1;
+    const suitIndex = suitsInOrder.indexOf(card.suit);
+    suitCount[suitIndex] = (suitCount[suitIndex] ?? 0) + 1;
 
-    if (suitCount[suitsInOrder.indexOf(card.suit)]! === 5) {
+    if (suitCount[suitIndex] === 5) {
       suit = card.suit;
     }
   }
@@ -276,7 +277,8 @@ function hashForRainbow(cards: CardSet): number {
   let remainingCardLength = 0;
 
   for (const card of cards) {
-    cardLengthEachRank[ranksInOrder.indexOf(card.rank)] += 1;
+    const rankIndex = ranksInOrder.indexOf(card.rank);
+    cardLengthEachRank[rankIndex] = (cardLengthEachRank[rankIndex] ?? 0) + 1;
     remainingCardLength += 1;
   }
 

@@ -18,7 +18,7 @@ describe("MontecarloEvaluator", () => {
     for (const matchup of evaluator.take(100000)) {
       for (const [i, player] of matchup.players.entries()) {
         if (player.win) {
-          playerWinCounts[i] += 1 / matchup.wonPlayerCount;
+          playerWinCounts[i] = (playerWinCounts[i] ?? 0) + 1 / matchup.wonPlayerCount;
         }
       }
 
@@ -47,7 +47,7 @@ describe("MontecarloEvaluator", () => {
     for (const matchup of evaluator.take(100000)) {
       for (const [i, player] of matchup.players.entries()) {
         if (player.win) {
-          playerWinCounts[i] += 1 / matchup.wonPlayerCount;
+          playerWinCounts[i] = (playerWinCounts[i] ?? 0) + 1 / matchup.wonPlayerCount;
         }
       }
 
@@ -107,7 +107,7 @@ describe("ExhaustiveEvaluator", () => {
     for (const matchup of evaluator) {
       for (const [i, player] of matchup.players.entries()) {
         if (player.win) {
-          playerWinCounts[i] += 1 / matchup.wonPlayerCount;
+          playerWinCounts[i] = (playerWinCounts[i] ?? 0) + 1 / matchup.wonPlayerCount;
         }
       }
 
@@ -136,7 +136,7 @@ describe("ExhaustiveEvaluator", () => {
     for (const matchup of evaluator) {
       for (const [i, player] of matchup.players.entries()) {
         if (player.win) {
-          playerWinCounts[i] += 1 / matchup.wonPlayerCount;
+          playerWinCounts[i] = (playerWinCounts[i] ?? 0) + 1 / matchup.wonPlayerCount;
         }
       }
 
